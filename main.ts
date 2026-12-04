@@ -998,30 +998,68 @@ function scene(kind: string, x: number, y: number, w: number, h: number, acc: nu
     R(0, 16.4, 100, 0.6, 0x9aa29a);
     for (let i = 0; i < 6; i++) R(76 + i * 4, 17, 2, 0.5, 0x9aa29a);
   } else if (kind === "knesset") {
-    R(0, 0, 100, 20, 0xf0e8d8);
-    const cx = 50;
-    const cy = 16;
-    const rx = 40;
-    const ry = 8;
-    const blocs = [
-      { n: 48, c: 0x4a6fa5 },
-      { n: 46, c: 0x8a3a3a },
-      { n: 19, c: 0x2e6b2e },
-      { n: 7,  c: 0x8a6a2e },
-    ];
-    let seat = 0;
-    for (const b of blocs) {
-      for (let i = 0; i < b.n; i++, seat++) {
-        const angle = Math.PI * (1 - seat / 119);
-        const x = Math.round(cx + rx * Math.cos(angle));
-        const y = Math.round(cy - ry * Math.sin(angle));
-        R(x, y, 1, 1, b.c);
+    unclip();
+    clip(x, y, w, h);
+    R(0, 0, 100, 20, 0xf2eadb);
+    const cx = x + Math.round(w / 2);
+    const cy = y + h - 22;
+    const rRows = [42, 55, 68, 81, 94];
+    const rowCounts = [15, 19, 24, 29, 33]; // sums to 120
+    const seats: { sx: number; sy: number; ang: number; r: number }[] = [];
+    for (let ri = 0; ri < rRows.length; ri++) {
+      const rr = rRows[ri];
+      const cnt = rowCounts[ri];
+      for (let j = 0; j < cnt; j++) {
+        const ang = Math.PI * (1 - (j + 0.5) / cnt);
+        seats.push({
+          sx: cx + rr * Math.cos(ang),
+          sy: cy - rr * Math.sin(ang),
+          ang,
+          r: rr,
+        });
       }
     }
-    const majAngle = Math.PI * (1 - 60 / 119);
-    const mx = Math.round(cx + rx * Math.cos(majAngle));
-    const my = Math.round(cy - ry * Math.sin(majAngle));
-    R(mx - 1, my - 2, 3, 1, 0x9c1f19);
+    seats.sort((a, b) => (b.ang !== a.ang ? b.ang - a.ang : a.r - b.r));
+    const blocs = [
+      { n: 48, c: 0x2d5896, label: "48 CHANGE BLOC" },
+      { n: 19, c: 0x2d6e3e, label: "19 ARAB-LED" },
+      { n: 7, c: 0xb07c1e, label: "7 UTJ" },
+      { n: 46, c: 0x9c1f19, label: "46 NETANYAHU BLOC" },
+    ];
+    let si = 0;
+    for (const b of blocs) {
+      for (let k = 0; k < b.n && si < seats.length; k++, si++) {
+        circle(seats[si].sx, seats[si].sy, 3.6, b.c);
+      }
+    }
+    // Majority line at 61 seats
+    const majAng = Math.PI * (1 - 61 / 120);
+    for (let d = 34; d <= 102; d += 5) {
+      const d2 = Math.min(102, d + 3);
+      seg(
+        cx + d * Math.cos(majAng),
+        cy - d * Math.sin(majAng),
+        cx + d2 * Math.cos(majAng),
+        cy - d2 * Math.sin(majAng),
+        INK,
+        1.5,
+      );
+    }
+    drawText(cx, y + 14, "61 MAJORITY", "b8", RED, 0, "c");
+    drawText(cx, cy - 11, "120", "b13", INK, 0, "c");
+    drawText(cx, cy + 1, "SEATS", "b8", SOFT, 0, "c");
+    // Left bloc legend
+    rect(x + 12, y + 36, 9, 9, 0x2d5896);
+    drawText(x + 25, y + 44, "48 CHANGE BLOC", "b8", INK);
+    rect(x + 12, y + 54, 9, 9, 0x2d6e3e);
+    drawText(x + 25, y + 62, "19 ARAB-LED", "b8", INK);
+    // Right bloc legend
+    rect(x + w - 21, y + 36, 9, 9, 0x9c1f19);
+    drawText(x + w - 25, y + 44, "46 NETANYAHU BLOC", "b8", INK, 0, "r");
+    rect(x + w - 21, y + 54, 9, 9, 0xb07c1e);
+    drawText(x + w - 25, y + 62, "7 UTJ", "b8", INK, 0, "r");
+    // Bottom caption
+    drawText(cx, y + h - 6, "KNESSET HEMICYCLE · MAJORITY LINE AT 61", "r8", SOFT, 0, "c");
   } else {
     R(0, 0, 100, 20, PAPER2);
     R(0, 15, 100, 5, 0x8f8a7c);
@@ -1107,65 +1145,88 @@ function render(): void {
   const L0 = LEADS[0];
   const L1 = LEADS[1];
   const L2 = LEADS[2];
-  artFrame(L0.art, M, 162, 652, 108);
-  numChip(M + 4, 166, 1);
-  rect(M, 162, 652, 1, INK);
-  rect(M, 270, 652, 1, INK);
-  drawText(M, 282, L0.place, "b8", RED, 1);
-  drawText(M + textW(L0.place, "b8", 1) + 14, 282, "/ " + L0.src, "b8", SOFT);
-  chip(664, 282, L0.conf, INK);
-  const lh = wrapFit("lead-head", L0.head, "b24", 620, 2);
-  for (let i = 0; i < lh.length; i++) drawText(M, 304 + i * 22, lh[i], "b24", INK);
-  drawText(M, 346, "WHY IT MATTERS", "b8", RED, 1);
-  drawText(M + 104, 346, L0.why, "r10", INK);
-  warn("lead-why", L0.why, "r10", 652 - 100);
+  // Card 1: Riyadh lead (left top)
+  artFrame(L0.art, M, 160, 490, 106);
+  numChip(M + 4, 164, 1);
+  rect(M, 160, 490, 1, INK);
+  rect(M, 266, 490, 1, INK);
+  drawText(M, 278, L0.place, "b8", RED, 1);
+  drawText(M + textW(L0.place, "b8", 1) + 10, 278, "/ " + L0.src, "b8", SOFT);
+  chip(M + 490, 278, L0.conf, INK);
+  const lh = wrapFit("lead-head", L0.head, "b22", 462, 2);
+  for (let i = 0; i < lh.length; i++) drawText(M, 302 + i * 23, lh[i], "b22", INK);
+  drawText(M, 344, "WHY IT MATTERS", "b8", RED, 1);
+  const lw = wrapFit("lead-why", L0.why, "r9", 386, 2);
+  for (let i = 0; i < lw.length; i++) drawText(M + 104, 344 + i * 10, lw[i], "r9", INK);
 
-  const rc = [L1, L2];
-  for (let i = 0; i < 2; i++) {
-    const s = rc[i];
-    const y = 162 + i * 112;
-    artFrame(s.art, 672, y, 340, 40);
-    numChip(676, y + 4, 2 + i);
-    rect(672, y, 340, 1, INK);
-    rect(672, y + 39, 340, 1, INK);
-    drawText(672, y + 49, s.place + " / " + s.src, "b8", RED, 1);
-    chip(RIGHT, y + 49, s.conf, RED);
-    const h2 = wrapFit("r-head", s.head, "b13", 244, 2);
-    for (let k = 0; k < h2.length; k++) drawText(672, y + 62 + k * 12, h2[k], "b13", INK);
-    drawText(672, y + 86, "WHY IT MATTERS", "b8", RED, 1);
-    const w1 = wrap(s.why, "r9", 340, 0, 2);
-    for (let k = 0; k < w1.length; k++) drawText(672, y + 96 + k * 10, w1[k], "r9", SOFT);
-  }
+  // Card 2: Eisenkot Knesset hemicycle (right top, full 120-seat lead art)
+  const kX = 512;
+  const kW = RIGHT - kX;
+  artFrame(L1.art, kX, 160, kW, 142);
+  numChip(kX + 4, 164, 2);
+  rect(kX, 160, kW, 1, INK);
+  rect(kX, 302, kW, 1, INK);
+  drawText(kX, 314, L1.place + " / " + L1.src, "b8", RED, 1);
+  chip(RIGHT, 314, L1.conf, RED);
+  warn("knesset-meta", L1.place + " / " + L1.src, "b8", kW - 72);
+  const kHead = wrapFit("knesset-head", L1.head, "b13", kW, 2);
+  for (let i = 0; i < kHead.length; i++) drawText(kX, 330 + i * 13, kHead[i], "b13", INK);
+  const kWhyY = 330 + kHead.length * 13 + 3;
+  drawText(kX, kWhyY, "WHY IT MATTERS", "b8", RED, 1);
+  const kWhy = wrapFit("knesset-why", L1.why, "r9", kW - 104, 2);
+  for (let i = 0; i < kWhy.length; i++) drawText(kX + 104, kWhyY + i * 10, kWhy[i], "r9", SOFT);
 
-  // ---------------- pictured grid ----------------
-  for (let i = 0; i < PICTURED.length; i++) {
-    const s = PICTURED[i];
-    const col = i % 5;
-    const row = Math.floor(i / 5);
-    const x = M + col * 202;
-    const y = 386 + row * 88;
-    artFrame(s.art, x, y, 192, 44);
-    numChip(x + 4, y + 4, 4 + i);
-    rect(x, y, 192, 1, INK);
-    rect(x, y + 43, 192, 1, INK);
+  // Card 3: Trump $1.5tn military demand (horizontal lead card)
+  rule(361, 1, RULE);
+  artFrame(L2.art, M, 365, 236, 46);
+  numChip(M + 4, 369, 3);
+  rect(M, 365, 236, 1, INK);
+  rect(M, 411, 236, 1, INK);
+  const tX = M + 246;
+  const tW = RIGHT - tX;
+  drawText(tX, 374, L2.place + " / " + L2.src, "b8", RED, 1);
+  chip(RIGHT, 374, L2.conf, RED);
+  warn("trump-meta", L2.place + " / " + L2.src, "b8", tW - 72);
+  const tHead = wrapFit("trump-head", L2.head, "b13", tW, 1);
+  drawText(tX, 391, tHead[0], "b13", INK);
+  drawText(tX, 406, "WHY IT MATTERS", "b8", RED, 1);
+  const tWhy = wrapFit("trump-why", L2.why, "r9", tW - 104, 1);
+  drawText(tX + 104, 406, tWhy[0], "r9", SOFT);
+  rule(415, 1, RULE);
+
+  // ---------------- pictured grid (stories 4..14: row 1 = 5 cards, row 2 = 6 cards) ----------------
+  const drawGridCard = (s: Story, num: number, x: number, y: number, w: number, headKey: string) => {
+    artFrame(s.art, x, y, w, 35);
+    numChip(x + 4, y + 4, num);
+    const cw = s.conf.length * 6 + 8;
+    rect(x + w - cw - 3, y + 21, cw, 11, INK);
+    drawText(x + w - cw / 2 - 3, y + 29, s.conf, "b8", CREAM, 0, "c");
+    rect(x, y, w, 1, INK);
+    rect(x, y + 34, w, 1, INK);
     const place = s.place.split(",")[0];
     const srcShort = s.src.split(" / ")[0];
-    drawText(x, y + 56, place + " / " + srcShort, "b8", RED);
-    const hh = wrapFit("grid-head", s.head, "b12", 192, 2);
-    for (let k = 0; k < hh.length; k++) drawText(x, y + 68 + k * 10, hh[k], "b12", INK);
-    drawText(x + 192, y + 56, s.conf, "b8", SOFT, 0, "r");
-    warn("grid-meta", place + " / " + srcShort, "b8", 142);
+    drawText(x, y + 45, place + " / " + srcShort, "b8", RED);
+    warn("grid-meta", place + " / " + srcShort, "b8", w);
+    const hh = wrapFit("grid-head", s.head, headKey, w, 2);
+    for (let k = 0; k < hh.length; k++) drawText(x, y + 57 + k * 10, hh[k], headKey, INK);
+  };
+  for (let i = 0; i < 5 && i < PICTURED.length; i++) {
+    drawGridCard(PICTURED[i], 4 + i, M + i * 202, 419, 192, "b12");
+  }
+  for (let i = 5; i < PICTURED.length; i++) {
+    const col = i - 5;
+    drawGridCard(PICTURED[i], 4 + i, M + col * 168, 494, 158, "b9");
   }
 
   // ---------------- map ----------------
-  rule(560, 1, RULE);
-  drawText(M, 570, "WHERE IT HAPPENED", "b11", RED, 1);
-  drawText(M + 574, 570, "NUMBERS = STORY NUMBERS", "b8", SOFT, 0, "r");
-  rule(575, 1, INK, M, 574);
+  rule(570, 1, RULE);
+  drawText(M, 580, "WHERE IT HAPPENED", "b11", RED, 1);
+  drawText(M + 574, 580, "NUMBERS = STORY NUMBERS", "b8", SOFT, 0, "r");
+  rule(584, 1, INK, M, 574);
   const mx = M;
-  const my = 578;
+  const my = 587;
   const mw = 574;
-  const mh = 112;
+  const mh = 104;
   rect(mx, my, mw, mh, 0xe2ddcd);
   for (let i = 1; i < 6; i++) rect(mx + (mw / 6) * i, my, 1, mh, 0xd3ccba);
   for (let i = 1; i < 4; i++) rect(mx, my + (mh / 4) * i, mw, 1, 0xd3ccba);
@@ -1179,7 +1240,7 @@ function render(): void {
   }
   unclip();
 
-  // pins: 13 pictured stories, relaxed apart, with leader lines when moved
+  // pins: 14 pictured stories, relaxed apart, with leader lines when moved
   type Pin = { x: number; y: number; c: number; n: number };
   const all = LEADS.concat(PICTURED);
   const pins: Pin[] = all.map((s, i) => {
@@ -1227,50 +1288,52 @@ function render(): void {
     circle(p.x, p.y, 5.4, p.c);
     drawText(p.x, p.y + 3, String(p.n), "b8", CREAM, 0, "c");
   }
-  drawText(M, 697, "14 PINS = THE 14 PICTURED STORIES / COLOUR = REGION / LEADER = PIN MOVED", "r8", SOFT);
+  drawText(M, 701, "14 PINS = THE 14 PICTURED STORIES / COLOUR = REGION / LEADER = PIN MOVED", "r8", SOFT);
   warn("map-cap", "14 PINS = THE 14 PICTURED STORIES / COLOUR = REGION / LEADER = PIN MOVED", "r8", 574);
 
   // ---------------- the day in UTC ----------------
-  drawText(596, 570, "THE DAY IN UTC", "b11", RED, 1);
-  drawText(RIGHT, 570, "FIRST-REPORT TIMES", "b8", SOFT, 0, "r");
-  rule(575, 1, INK, 596, RIGHT - 596);
+  drawText(596, 580, "THE DAY IN UTC", "b11", RED, 1);
+  drawText(RIGHT, 580, "FIRST-REPORT TIMES", "b8", SOFT, 0, "r");
+  rule(584, 1, INK, 596, RIGHT - 596);
   for (let i = 0; i < TIMELINE.length; i++) {
-    const y = 586 + i * 26;
-    rect(596, y, 44, 13, INK);
-    drawText(596 + 22, y + 10, TIMELINE[i].t, "b8", CREAM, 0, "c");
-    drawText(648, y + 10, TIMELINE[i].head, "r8", INK);
-    drawText(RIGHT, y + 10, TIMELINE[i].src, "b8", 0x8a8271, 0, "r");
-    if (i > 0) rule(y - 7, 1, 0xd8d1bf, 596, RIGHT - 596);
-    warn("utc", TIMELINE[i].head, "r8", RIGHT - 648 - 58);
+    const y = 588 + i * 16;
+    rect(596, y, 42, 12, INK);
+    drawText(596 + 21, y + 9, TIMELINE[i].t, "b8", CREAM, 0, "c");
+    drawText(644, y + 9, TIMELINE[i].head, "r8", INK);
+    drawText(RIGHT, y + 9, TIMELINE[i].src, "b8", 0x8a8271, 0, "r");
+    if (i > 0) rule(y - 2, 1, 0xd8d1bf, 596, RIGHT - 596);
+    warn("utc", TIMELINE[i].head, "r8", RIGHT - 644 - textW(TIMELINE[i].src, "b8") - 6);
   }
 
   // ---------------- also on ----------------
-  drawText(M, 712, "ALSO ON THE DAY", "b11", RED, 1);
-  drawText(M + 148, 712, String(ALSO.length) + " MORE STORIES", "b8", SOFT);
-  drawText(RIGHT, 712, "EVERY ITEM DATED THURSDAY 3 DECEMBER 2026 (UTC)", "b8", SOFT, 0, "r");
-  rule(717, 1, INK);
+  rule(706, 1, RULE);
+  drawText(M, 717, "ALSO ON THE DAY", "b11", RED, 1);
+  drawText(M + 148, 717, String(ALSO.length) + " MORE STORIES", "b8", SOFT);
+  drawText(RIGHT, 717, "EVERY ITEM DATED THURSDAY 3 DECEMBER 2026 (UTC)", "b8", SOFT, 0, "r");
+  rule(721, 1, INK);
   const acols = ALSO.length <= 14 ? 2 : 3;
   const arows = Math.ceil(ALSO.length / acols);
-  const avail = 896 - 732;
+  const avail = 877 - 734;
   let rowH = Math.min(26, Math.floor(avail / arows));
   if (rowH < 9) rowH = 9;
   const ak = rowH >= 22 ? "r11" : rowH >= 17 ? "r10" : rowH >= 13 ? "r9" : "r8";
   const colW = Math.floor((CW - (acols - 1) * 20) / acols);
+  const alsoStart = LEADS.length + PICTURED.length + 1;
   for (let i = 0; i < ALSO.length; i++) {
     const c = Math.floor(i / arows);
     const r = i % arows;
     const x = M + c * (colW + 20);
-    const y = 732 + r * rowH;
-    drawText(x, y, String(14 + i), "b9", RED);
+    const y = 734 + r * rowH;
+    drawText(x, y, String(alsoStart + i), "b9", RED);
     drawText(x + 22, y, ALSO[i].head, ak, INK);
     drawText(x + colW, y, ALSO[i].src, "b8", 0x8a8271, 0, "r");
     if (rowH >= 16) rule(y + 7, 1, 0xd8d1bf, x, colW);
-    warn("also", ALSO[i].head, ak, colW - 22 - 76);
+    warn("also", ALSO[i].head, ak, colW - 22 - textW(ALSO[i].src, "b8") - 6);
   }
 
   // ---------------- regions ----------------
-  drawText(M, 880, "STORIES", "b8", SOFT);
-  drawText(M, 892, "BY REGION", "b8", SOFT);
+  drawText(M, 890, "STORIES", "b8", SOFT);
+  drawText(M, 902, "BY REGION", "b8", SOFT);
   const present = REGIONS.filter((r) => countReg(r.id) > 0);
   let maxC = 1;
   for (const r of present) if (countReg(r.id) > maxC) maxC = countReg(r.id);
@@ -1279,10 +1342,10 @@ function render(): void {
     const r = present[i];
     const cnt = countReg(r.id);
     const x = 104 + i * rcw;
-    drawText(x + rcw / 2, 901, String(cnt), "b13", r.col, 0, "c");
-    const bh = Math.max(3, Math.round(24 * (cnt / maxC)));
-    rect(x + rcw / 2 - 9, 925 - bh, 18, bh, r.col);
-    drawText(x + rcw / 2, 933, r.short, "b8", INK, 0, "c");
+    drawText(x + rcw / 2, 893, String(cnt), "b13", r.col, 0, "c");
+    const bh = Math.max(3, Math.round(20 * (cnt / maxC)));
+    rect(x + rcw / 2 - 9, 917 - bh, 18, bh, r.col);
+    drawText(x + rcw / 2, 926, r.short, "b8", INK, 0, "c");
     warn("reg", r.short, "b8", rcw - 4);
   }
 
@@ -1296,7 +1359,7 @@ function render(): void {
   for (let i = 0; i < DATECHECK.length; i++) {
     const c = Math.floor(i / drows);
     const r = i % drows;
-    drawText(M + c * dcw, 949 + r * 10, DATECHECK[i], "r8", SOFT);
+    drawText(M + c * dcw, 956 + r * 10, DATECHECK[i], "r8", SOFT);
     warn("date", DATECHECK[i], "r8", dcw - 8);
   }
   rect(6, 1016, 1012, 2, INK);
