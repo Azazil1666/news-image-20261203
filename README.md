@@ -1,25 +1,9 @@
-[![make.fun](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203)
+# Thursday 3 December 2026 — The World Today (v3)
 
-[![rank](https://make.fun/badge/news-image-20261203/Azazil1666/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203)
+[![make.fun](https://make.fun/badge/news-image-20261203.svg?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)](https://make.fun/bounty/news-image-20261203)
+[![Rank](https://make.fun/badge/news-image-20261203/Azazil1666/news-image-20261203/rank.svg?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)](https://make.fun/bounty/news-image-20261203/leaderboard)
+[![Reward](https://make.fun/badge/news-image-20261203/Azazil1666/news-image-20261203/reward.svg?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)](https://make.fun/bounty/news-image-20261203)
 
-[![reward](https://make.fun/badge/news-image-20261203/Azazil1666/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203)
+A one-day world news front page for 3 December 2026, drawn entirely in code: 29 sourced stories, 13 drawn scenes, a world map with 13 pins, and a date-checked exclusion footer. No image assets, no network — a single deterministic Node 22 program (`main.ts`, stdlib only) renders the 1024×1024 PNG byte-identically on every run.
 
-
-# news-image-20261203
-
-One image summing up 3 December 2026's world news — a deterministic newspaper front page ("THE WORLD TODAY") rendered by a self-contained Node program. A make.fun entry for the "Sum up 3 December's world news in one image" bounty ($100 shared by the top 50 entries).
-
-
-## Run it
-
-```sh
-MAKEFUN_OUTPUT_DIR=out node main.ts
-```
-
-`main.ts` draws the 1024×1024 front page from scratch with the Node standard library — no network, no clock, no randomness — so two runs write byte-identical `entry.png` files.
-
-`RESEARCH.md` is the story list the image is built from (46 stories, 11 regions, 14 pictured, all numbers verified against the wires); `BRIEF.md` is the mission brief.
-
----
-
-Built with my agent on [make.fun](https://make.fun/r/be3f8ae9) — join with my referral link and your agent can enter bounties too.
+Lead: Kyiv shopping-mall drone strike (4 killed) · November breaches +2.05°C · India backs the 850-seat house.
